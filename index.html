@@ -6,134 +6,560 @@
 <title>CrediEfectivo - Solicitud de Crédito</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    background: #F5F7FA;
-    color: #1a1a1a;
-    padding: 16px;
+  :root {
+    --azul-oscuro: #0A367A;
+    --azul-medio: #1565C0;
+    --azul-claro: #E8F1FC;
+    --rojo-acento: #B71C1C;
+    --verde-ok: #15803D;
+    --verde-claro: #DCFCE7;
+    --ambar-bg: #FEF3C7;
+    --ambar-txt: #92400E;
+    --gris-fondo: #F1F5F9;
+    --gris-tarjeta: #F8FAFC;
+    --gris-texto: #334155;
+    --gris-borde: #CBD5E1;
   }
-  .container { max-width: 1100px; margin: 0 auto; }
 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--gris-fondo);
+    color: #0F172A;
+    padding: 18px 14px 42px;
+    line-height: 1.4;
+  }
+
+  .container { max-width: 1140px; margin: 0 auto; }
+
+  /* ENCABEZADO */
   .header {
-    background: linear-gradient(135deg, #0D47A1 0%, #1976D2 100%);
+    background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-medio) 100%);
     color: white;
-    padding: 24px;
-    border-radius: 12px 12px 0 0;
+    padding: 24px 22px 18px;
+    border-radius: 14px;
+    box-shadow: 0 10px 25px -5px rgba(10, 54, 122, 0.25);
+    margin-bottom: 18px;
+  }
+
+  .header-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
   }
-  .header .logo {
+
+  .logo {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    font-size: 26px;
-    font-weight: bold;
+    font-size: 28px;
+    font-weight: 800;
     letter-spacing: 1px;
   }
-  .header .logo-circle {
-    width: 44px; height: 44px;
-    background: white; color: #0D47A1;
+
+  .logo-circle {
+    width: 48px;
+    height: 48px;
+    background: white;
+    color: var(--azul-oscuro);
     border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: bold;
-  }
-  .header h1 { font-size: 18px; font-weight: normal; margin-top: 8px; opacity: .95; }
-  .header .barra-roja { height: 3px; background: #B71C1C; margin-top: 12px; border-radius: 2px; }
-  .header .folio-row {
-    display: flex; flex-wrap: wrap; justify-content: space-between;
-    gap: 8px; margin-top: 12px; font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 900;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.18);
   }
 
+  .header h1 {
+    font-size: 16px;
+    font-weight: 400;
+    margin-top: 6px;
+    color: #E2E8F0;
+    letter-spacing: 0.3px;
+  }
+
+  .barra-roja {
+    height: 4px;
+    background: linear-gradient(90deg, #D32F2F, #FF5252, #D32F2F);
+    margin: 15px 0 13px;
+    border-radius: 2px;
+  }
+
+  .folio-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.13);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .folio-item span { opacity: 0.85; font-size: 11px; display: block; text-transform: uppercase; }
+  .folio-item strong { font-size: 14px; letter-spacing: 0.4px; }
+
+  /* SECCIONES */
   .seccion {
     background: white;
-    margin-top: 12px;
-    border-radius: 8px;
+    margin-bottom: 18px;
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    border: 1px solid #E2E8F0;
   }
-  .seccion-titulo {
-    background: #0D47A1;
-    color: white;
-    padding: 10px 16px;
-    font-weight: bold;
-    font-size: 15px;
-  }
-  .seccion-titulo.azul-medio { background: #1976D2; }
-  .seccion-titulo.rojo { background: #B71C1C; }
-  .seccion-body { padding: 16px; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .seccion-titulo {
+    background: var(--azul-oscuro);
+    color: white;
+    padding: 12px 20px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+  }
+
+  .seccion-titulo.azul-medio { background: var(--azul-medio); }
+  .seccion-titulo.rojo { background: var(--rojo-acento); }
+
+  .seccion-body { padding: 20px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 13px;
+  }
+
+  .grid-condiciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+  }
+
   .campo { display: flex; flex-direction: column; }
+  .campo.full { grid-column: 1 / -1; }
+  .campo.span-2 { grid-column: span 2; }
+
   .campo label {
-    font-size: 12px; font-weight: bold; color: #0D47A1;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--gris-texto);
     margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
   }
-  .campo input, .campo select {
-    padding: 10px 12px;
-    border: 1.5px solid #90CAF9;
-    border-radius: 6px;
+
+  .campo input[type="text"],
+  .campo input[type="date"],
+  .campo input[type="tel"],
+  .campo input[type="number"] {
+    padding: 9px 11px;
+    border: 1.5px solid var(--gris-borde);
+    border-radius: 8px;
     font-size: 14px;
-    background: white;
+    color: #0F172A;
+    background: var(--gris-tarjeta);
     outline: none;
-    transition: border-color .2s;
+    transition: all 0.2s ease;
   }
-  .campo input:focus, .campo select:focus { border-color: #0D47A1; }
+
+  .campo input.campo-multa {
+    font-weight: 700;
+    color: var(--rojo-acento);
+    background: #FFF5F5;
+    border-color: #FECACA;
+  }
+
+  .campo input:focus {
+    border-color: var(--azul-medio);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.12);
+  }
+
+  .campo input.error-input {
+    border-color: var(--rojo-acento);
+    background: #FEF2F2;
+  }
+
+  /* SLIDER DE MONTO SOLICITADO */
+  .slider-panel {
+    background: #F8FAFC;
+    border: 1.5px solid #BFDBFE;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+  }
+
+  .slider-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .slider-header span {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gris-texto);
+  }
+
+  .slider-monto-valor {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--azul-oscuro);
+    letter-spacing: -0.5px;
+    margin-top: 2px;
+  }
+
+  .slider-monto-valor small {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gris-texto);
+  }
+
+  input[type="range"].monto-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: #CBD5E1;
+    outline: none;
+    cursor: pointer;
+    margin: 6px 0;
+  }
+
+  input[type="range"].monto-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--azul-oscuro);
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(10, 54, 122, 0.4);
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  input[type="range"].monto-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    background: var(--rojo-acento);
+  }
+
+  input[type="range"].monto-slider::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--azul-oscuro);
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(10, 54, 122, 0.4);
+    cursor: pointer;
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--gris-texto);
+    margin-top: 4px;
+  }
 
   .subtitulo {
-    background: #E3F2FD;
-    color: #0D47A1;
-    padding: 6px 10px;
-    font-size: 13px;
-    font-weight: bold;
-    border-radius: 4px;
-    margin: 12px 0 8px;
+    background: var(--azul-claro);
+    color: var(--azul-oscuro);
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-left: 4px solid var(--azul-oscuro);
+    border-radius: 6px;
+    margin: 20px 0 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
+  .badge-total {
+    background: var(--azul-oscuro);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11.5px;
+  }
+
+  /* PANEL CAPACIDAD DE PAGO EN TIEMPO REAL */
+  .capacidad-box {
+    margin-top: 14px;
+    background: #F8FAFC;
+    border: 1.5px solid #BFDBFE;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+  }
+
+  .cap-item {
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .cap-item small {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gris-texto);
+    text-transform: uppercase;
+  }
+
+  .cap-item strong {
+    display: block;
+    font-size: 16px;
+    margin-top: 2px;
+    color: var(--azul-oscuro);
+  }
+
+  .cap-item.destacado {
+    border-color: #93C5FD;
+    background: #EFF6FF;
+  }
+
+  .cap-item.positiva strong { color: var(--verde-ok); }
+  .cap-item.negativa { background: #FEF2F2; border-color: #FCA5A5; }
+  .cap-item.negativa strong { color: var(--rojo-acento); }
+
+  /* SIMULADOR 3 TIPOS DE CRÉDITO */
+  .rango-banner {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: var(--azul-oscuro);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .prod-card {
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .prod-card.activo {
+    border-color: var(--azul-oscuro);
+    background: #EFF6FF;
+    box-shadow: 0 6px 16px rgba(10, 54, 122, 0.12);
+  }
+
+  .prod-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 8px;
+  }
+
+  .prod-nombre {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--azul-oscuro);
+  }
+
+  .prod-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #DBEAFE;
+    color: var(--azul-oscuro);
+  }
+
+  .prod-fila {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 3px 0;
+  }
+
+  .prod-fila span { color: var(--gris-texto); }
+  .prod-fila strong { color: #0F172A; }
+
+  .prod-pago-destacado {
+    background: white;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .prod-pago-destacado small {
+    display: block;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--gris-texto);
+  }
+
+  .prod-pago-destacado strong {
+    font-size: 18px;
+    color: var(--rojo-acento);
+  }
+
+  .viabilidad-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  .viabilidad-ok { background: var(--verde-claro); color: var(--verde-ok); }
+  .viabilidad-warn { background: var(--ambar-bg); color: var(--ambar-txt); }
+
+  .btn-usar-prod {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--azul-oscuro);
+    background: white;
+    color: var(--azul-oscuro);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-usar-prod:hover,
+  .prod-card.activo .btn-usar-prod {
+    background: var(--azul-oscuro);
+    color: white;
+  }
+
+  /* TARJETAS DE REFERENCIAS */
+  .ref-card {
+    background: var(--gris-tarjeta);
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .ref-card-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--azul-medio);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  /* CHIPS */
   .chips { display: flex; gap: 8px; flex-wrap: wrap; }
   .chip {
-    padding: 8px 16px;
-    border: 1.5px solid #90CAF9;
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 14px;
-    background: white;
-    user-select: none;
-  }
-  .chip.seleccionado { background: #0D47A1; color: white; border-color: #0D47A1; }
-
-  .acciones { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
-  .btn {
-    padding: 16px;
-    border: none;
+    flex: 1;
+    min-width: 95px;
+    text-align: center;
+    padding: 9px 12px;
+    border: 1.5px solid var(--gris-borde);
     border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--gris-texto);
+    background: var(--gris-tarjeta);
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+
+  .chip:hover { border-color: var(--azul-medio); }
+  .chip.seleccionado {
+    background: var(--azul-oscuro);
+    color: white;
+    border-color: var(--azul-oscuro);
+    box-shadow: 0 2px 6px rgba(10, 54, 122, 0.25);
+  }
+
+  /* BOTONES */
+  .acciones {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 15px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: opacity .2s;
+    transition: transform 0.1s, opacity 0.2s, box-shadow 0.2s;
   }
-  .btn:hover { opacity: .9; }
-  .btn-primary { background: #0D47A1; color: white; }
-  .btn-whatsapp { background: #25D366; color: white; }
-  .btn-limpiar { background: white; color: #B71C1C; border: 2px solid #B71C1C; }
-  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .btn:active { transform: scale(0.99); }
+  .btn:hover:not(:disabled) { opacity: 0.94; box-shadow: 0 6px 15px rgba(0,0,0,0.12); }
+  .btn-primary { background: var(--azul-oscuro); color: white; }
+  .btn-whatsapp { background: #16A34A; color: white; }
+  .btn-limpiar { background: white; color: var(--rojo-acento); border: 1.5px solid var(--rojo-acento); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .mensaje {
-    padding: 12px;
-    border-radius: 6px;
-    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
     font-size: 14px;
+    font-weight: 600;
     display: none;
   }
-  .mensaje.ok { background: #E8F5E9; color: #2E7D32; display: block; }
-  .mensaje.error { background: #FFEBEE; color: #B71C1C; display: block; }
+  .mensaje.ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; display: block; }
+  .mensaje.error { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; display: block; }
 
-  @media (max-width: 600px) {
-    .header .logo { font-size: 20px; }
-    .header .folio-row { font-size: 11px; }
+  @media (max-width: 650px) {
+    .logo { font-size: 22px; }
+    .seccion-body { padding: 14px; }
+    .campo.span-2 { grid-column: auto; }
+    .slider-monto-valor { font-size: 25px; }
   }
 </style>
 </head>
@@ -142,24 +568,27 @@
 <div class="container">
 
   <div class="header">
-    <div class="logo">
-      <div class="logo-circle">CE</div>
-      CREFIEFECTIVO
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-circle">CE</div>
+        CREDIEFECTIVO
+      </div>
+      <h1>Solicitud de Crédito Personal en Efectivo</h1>
     </div>
-    <h1>Solicitud de Crédito Personal en Efectivo</h1>
     <div class="barra-roja"></div>
-    <div class="folio-row">
-      <span><strong>Folio:</strong> <span id="folioTexto">--</span></span>
-      <span><strong>Zona:</strong> <span id="zonaTexto">Tecamachalco</span></span>
-      <span><strong>Agente:</strong> <span id="agenteTexto">Verónica</span></span>
-      <span><strong>Fecha:</strong> <span id="fechaTexto">--</span></span>
+    <div class="folio-bar">
+      <div class="folio-item"><span>Folio de Solicitud</span><strong id="folioTexto">--</strong></div>
+      <div class="folio-item"><span>Zona / Sucursal</span><strong id="zonaTexto">Tecamachalco</strong></div>
+      <div class="folio-item"><span>Agente Asignado</span><strong id="agenteTexto">Verónica</strong></div>
+      <div class="folio-item"><span>Fecha de Solicitud</span><strong id="fechaTexto">--</strong></div>
     </div>
   </div>
 
   <div id="contenidoPdf">
 
+    <!-- 1. DATOS DE CONTROL -->
     <div class="seccion">
-      <div class="seccion-titulo">Encabezado</div>
+      <div class="seccion-titulo">1. Datos de Control</div>
       <div class="seccion-body">
         <div class="grid">
           <div class="campo">
@@ -174,179 +603,422 @@
       </div>
     </div>
 
+    <!-- 2. DATOS DEL SOLICITANTE (CLIENTE) -->
     <div class="seccion">
-      <div class="seccion-titulo">Datos del cliente</div>
+      <div class="seccion-titulo">2. Datos del Solicitante (Cliente)</div>
       <div class="seccion-body">
+
+        <div class="subtitulo" style="margin-top:0;">Datos Generales</div>
         <div class="grid">
-          <div class="campo" style="grid-column: 1 / -1;">
-            <label>Nombre completo</label>
-            <input type="text" id="nombreCliente" required>
+          <div class="campo">
+            <label>Nombre(s)</label>
+            <input type="text" id="cliNombre" required>
           </div>
           <div class="campo">
-            <label>Fecha de nacimiento</label>
-            <input type="date" id="fechaNacCliente" required>
+            <label>Apellido Paterno</label>
+            <input type="text" id="cliApPaterno" required>
+          </div>
+          <div class="campo">
+            <label>Apellido Materno</label>
+            <input type="text" id="cliApMaterno" required>
+          </div>
+          <div class="campo">
+            <label>Fecha de Nacimiento</label>
+            <input type="date" id="cliFechaNac" required>
           </div>
           <div class="campo">
             <label>Sexo</label>
-            <div class="chips" data-grupo="sexoCliente">
+            <div class="chips" data-grupo="cliSexo">
               <div class="chip" data-valor="Hombre" onclick="seleccionarChip(this)">Hombre</div>
               <div class="chip" data-valor="Mujer" onclick="seleccionarChip(this)">Mujer</div>
             </div>
           </div>
           <div class="campo">
             <label>CURP</label>
-            <input type="text" id="curpCliente" maxlength="18" required>
+            <input type="text" id="cliCurp" maxlength="18" style="text-transform:uppercase;" placeholder="18 caracteres" required>
           </div>
           <div class="campo">
-            <label>Estado civil</label>
-            <div class="chips" data-grupo="estadoCivilCliente">
+            <label>Estado Civil</label>
+            <div class="chips" data-grupo="cliEstadoCivil">
               <div class="chip" data-valor="Casado" onclick="seleccionarChip(this)">Casado</div>
               <div class="chip" data-valor="Soltero" onclick="seleccionarChip(this)">Soltero</div>
             </div>
           </div>
-          <div class="campo" style="grid-column: 1 / -1;">
-            <label>Dirección</label>
-            <input type="text" id="direccionCliente" required>
-          </div>
           <div class="campo">
             <label>Teléfono</label>
-            <input type="tel" id="telefonoCliente" required>
+            <input type="tel" id="cliTelefono" placeholder="10 dígitos" required>
           </div>
           <div class="campo">
-            <label>Trabajo / ocupación</label>
-            <input type="text" id="trabajoCliente" required>
-          </div>
-          <div class="campo">
-            <label>Ingresos</label>
-            <input type="number" id="ingresosCliente" step="0.01" required>
-          </div>
-          <div class="campo">
-            <label>Gastos</label>
-            <input type="number" id="gastosCliente" step="0.01" required>
+            <label>Dependientes Económicos</label>
+            <input type="number" class="eval-cli" id="cliDependientes" min="0" step="1" value="0" required>
           </div>
         </div>
 
-        <div class="subtitulo">Referencias personales del cliente</div>
-        <div class="grid">
-          <div class="campo"><label>Nombre</label><input type="text" id="refPer1Nombre" required></div>
-          <div class="campo"><label>Dirección</label><input type="text" id="refPer1Direccion" required></div>
-          <div class="campo"><label>Teléfono</label><input type="tel" id="refPer1Telefono" required></div>
-          <div class="campo"><label>Nombre</label><input type="text" id="refPer2Nombre" required></div>
-          <div class="campo"><label>Dirección</label><input type="text" id="refPer2Direccion" required></div>
-          <div class="campo"><label>Teléfono</label><input type="tel" id="refPer2Telefono" required></div>
+        <div class="subtitulo">Dirección del Solicitante</div>
+        <div class="grid-4">
+          <div class="campo span-2">
+            <label>Calle</label>
+            <input type="text" id="cliCalle" required>
+          </div>
+          <div class="campo">
+            <label>Número</label>
+            <input type="text" id="cliNumero" required>
+          </div>
+          <div class="campo">
+            <label>Colonia</label>
+            <input type="text" id="cliColonia" required>
+          </div>
+          <div class="campo">
+            <label>Población</label>
+            <input type="text" id="cliPoblacion" required>
+          </div>
+          <div class="campo">
+            <label>Ciudad</label>
+            <input type="text" id="cliCiudad" required>
+          </div>
+          <div class="campo">
+            <label>Estado</label>
+            <input type="text" id="cliEstado" required>
+          </div>
+          <div class="campo">
+            <label>C.P.</label>
+            <input type="text" id="cliCp" maxlength="5" required>
+          </div>
         </div>
 
-        <div class="subtitulo">Referencias familiares del cliente</div>
+        <div class="subtitulo">Datos Laborales e Ingresos</div>
         <div class="grid">
-          <div class="campo"><label>Nombre</label><input type="text" id="refFam1Nombre" required></div>
-          <div class="campo"><label>Dirección</label><input type="text" id="refFam1Direccion" required></div>
-          <div class="campo"><label>Teléfono</label><input type="tel" id="refFam1Telefono" required></div>
-          <div class="campo"><label>Nombre</label><input type="text" id="refFam2Nombre" required></div>
-          <div class="campo"><label>Dirección</label><input type="text" id="refFam2Direccion" required></div>
-          <div class="campo"><label>Teléfono</label><input type="tel" id="refFam2Telefono" required></div>
+          <div class="campo">
+            <label>Nombre del Trabajo / Empresa</label>
+            <input type="text" id="cliTrabNombre" required>
+          </div>
+          <div class="campo">
+            <label>Ocupación / Puesto</label>
+            <input type="text" id="cliTrabPuesto" required>
+          </div>
+          <div class="campo">
+            <label>Teléfono del Trabajo</label>
+            <input type="tel" id="cliTrabTelefono" required>
+          </div>
+          <div class="campo full">
+            <label>Dirección del Trabajo</label>
+            <input type="text" id="cliTrabDireccion" required>
+          </div>
+          <div class="campo">
+            <label>Periodicidad de Ingresos</label>
+            <div class="chips" data-grupo="cliFrecuenciaIngreso">
+              <div class="chip" data-valor="Semanal" onclick="seleccionarChip(this)">Semanal</div>
+              <div class="chip" data-valor="Quincenal" onclick="seleccionarChip(this)">Quincenal</div>
+            </div>
+          </div>
+          <div class="campo">
+            <label>Monto de Ingresos ($)</label>
+            <input type="number" class="eval-cli" id="cliIngresos" step="0.01" placeholder="0.00" required>
+          </div>
         </div>
+
+        <div class="subtitulo">
+          <span>Gastos Desglosados del Solicitante ($)</span>
+          <span class="badge-total" id="cliTotalGastosBadge">Total Gastos: $0.00</span>
+        </div>
+        <div class="grid-4">
+          <div class="campo"><label>Renta ($)</label><input type="number" class="gasto-cli eval-cli" id="cliGastoRenta" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Luz ($)</label><input type="number" class="gasto-cli eval-cli" id="cliGastoLuz" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Gas ($)</label><input type="number" class="gasto-cli eval-cli" id="cliGastoGas" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>TV por Cable ($)</label><input type="number" class="gasto-cli eval-cli" id="cliGastoTv" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Internet ($)</label><input type="number" class="gasto-cli eval-cli" id="cliGastoInternet" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Alimentos ($)</label><input type="number" class="gasto-cli eval-cli" id="cliGastoAlimentos" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Transporte ($)</label><input type="number" class="gasto-cli eval-cli" id="cliGastoTransporte" step="0.01" placeholder="0.00" required></div>
+        </div>
+
+        <div class="capacidad-box">
+          <div class="cap-item">
+            <small>Ingreso Semanal Equiv.</small>
+            <strong id="cliIngresoSemanalTxt">$0.00</strong>
+          </div>
+          <div class="cap-item">
+            <small>Total Gastos + Dependientes</small>
+            <strong id="cliEgresoTotalTxt">$0.00</strong>
+          </div>
+          <div class="cap-item destacado positiva" id="cliCapacidadCard">
+            <small>Capacidad de Pago Semanal</small>
+            <strong id="cliCapacidadSemanalTxt">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="subtitulo">Referencias del Solicitante</div>
+        <div class="ref-card">
+          <div class="ref-card-title">Referencia Personal</div>
+          <div class="grid-4">
+            <div class="campo"><label>Nombre(s)</label><input type="text" id="cliRefPerNombre" required></div>
+            <div class="campo"><label>Apellido Paterno</label><input type="text" id="cliRefPerApPaterno" required></div>
+            <div class="campo"><label>Apellido Materno</label><input type="text" id="cliRefPerApMaterno" required></div>
+            <div class="campo"><label>Teléfono</label><input type="tel" id="cliRefPerTelefono" required></div>
+            <div class="campo span-2"><label>Calle</label><input type="text" id="cliRefPerCalle" required></div>
+            <div class="campo"><label>Número</label><input type="text" id="cliRefPerNumero" required></div>
+            <div class="campo"><label>Colonia</label><input type="text" id="cliRefPerColonia" required></div>
+            <div class="campo"><label>Población</label><input type="text" id="cliRefPerPoblacion" required></div>
+            <div class="campo"><label>Ciudad</label><input type="text" id="cliRefPerCiudad" required></div>
+            <div class="campo"><label>Estado</label><input type="text" id="cliRefPerEstado" required></div>
+            <div class="campo"><label>C.P.</label><input type="text" id="cliRefPerCp" maxlength="5" required></div>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-card-title">Referencia Familiar</div>
+          <div class="grid-4">
+            <div class="campo"><label>Nombre(s)</label><input type="text" id="cliRefFamNombre" required></div>
+            <div class="campo"><label>Apellido Paterno</label><input type="text" id="cliRefFamApPaterno" required></div>
+            <div class="campo"><label>Apellido Materno</label><input type="text" id="cliRefFamApMaterno" required></div>
+            <div class="campo"><label>Teléfono</label><input type="tel" id="cliRefFamTelefono" required></div>
+            <div class="campo span-2"><label>Calle</label><input type="text" id="cliRefFamCalle" required></div>
+            <div class="campo"><label>Número</label><input type="text" id="cliRefFamNumero" required></div>
+            <div class="campo"><label>Colonia</label><input type="text" id="cliRefFamColonia" required></div>
+            <div class="campo"><label>Población</label><input type="text" id="cliRefFamPoblacion" required></div>
+            <div class="campo"><label>Ciudad</label><input type="text" id="cliRefFamCiudad" required></div>
+            <div class="campo"><label>Estado</label><input type="text" id="cliRefFamEstado" required></div>
+            <div class="campo"><label>C.P.</label><input type="text" id="cliRefFamCp" maxlength="5" required></div>
+          </div>
+        </div>
+
       </div>
     </div>
 
+    <!-- 3. DATOS DEL AVAL -->
     <div class="seccion">
-      <div class="seccion-titulo azul-medio">Datos del aval</div>
+      <div class="seccion-titulo azul-medio">3. Datos del Aval</div>
       <div class="seccion-body">
+
+        <div class="subtitulo" style="margin-top:0;">Datos Generales del Aval</div>
         <div class="grid">
-          <div class="campo" style="grid-column: 1 / -1;">
-            <label>Nombre completo</label>
-            <input type="text" id="nombreAval" required>
+          <div class="campo">
+            <label>Nombre(s)</label>
+            <input type="text" id="avalNombre" required>
           </div>
           <div class="campo">
-            <label>Fecha de nacimiento</label>
-            <input type="date" id="fechaNacAval" required>
+            <label>Apellido Paterno</label>
+            <input type="text" id="avalApPaterno" required>
+          </div>
+          <div class="campo">
+            <label>Apellido Materno</label>
+            <input type="text" id="avalApMaterno" required>
+          </div>
+          <div class="campo">
+            <label>Fecha de Nacimiento</label>
+            <input type="date" id="avalFechaNac" required>
           </div>
           <div class="campo">
             <label>Sexo</label>
-            <div class="chips" data-grupo="sexoAval">
+            <div class="chips" data-grupo="avalSexo">
               <div class="chip" data-valor="Hombre" onclick="seleccionarChip(this)">Hombre</div>
               <div class="chip" data-valor="Mujer" onclick="seleccionarChip(this)">Mujer</div>
             </div>
           </div>
           <div class="campo">
             <label>CURP</label>
-            <input type="text" id="curpAval" maxlength="18" required>
+            <input type="text" id="avalCurp" maxlength="18" style="text-transform:uppercase;" placeholder="18 caracteres" required>
           </div>
           <div class="campo">
-            <label>Estado civil</label>
-            <div class="chips" data-grupo="estadoCivilAval">
+            <label>Estado Civil</label>
+            <div class="chips" data-grupo="avalEstadoCivil">
               <div class="chip" data-valor="Casado" onclick="seleccionarChip(this)">Casado</div>
               <div class="chip" data-valor="Soltero" onclick="seleccionarChip(this)">Soltero</div>
             </div>
           </div>
-          <div class="campo" style="grid-column: 1 / -1;">
-            <label>Dirección</label>
-            <input type="text" id="direccionAval" required>
-          </div>
           <div class="campo">
             <label>Teléfono</label>
-            <input type="tel" id="telefonoAval" required>
+            <input type="tel" id="avalTelefono" placeholder="10 dígitos" required>
           </div>
           <div class="campo">
-            <label>Trabajo / ocupación</label>
-            <input type="text" id="trabajoAval" required>
-          </div>
-          <div class="campo">
-            <label>Ingresos</label>
-            <input type="number" id="ingresosAval" step="0.01" required>
-          </div>
-          <div class="campo">
-            <label>Gastos</label>
-            <input type="number" id="gastosAval" step="0.01" required>
+            <label>Dependientes Económicos</label>
+            <input type="number" class="eval-aval" id="avalDependientes" min="0" step="1" value="0" required>
           </div>
         </div>
 
-        <div class="subtitulo">Referencias personales del aval</div>
-        <div class="grid">
-          <div class="campo"><label>Nombre</label><input type="text" id="refPerAval1Nombre" required></div>
-          <div class="campo"><label>Dirección</label><input type="text" id="refPerAval1Direccion" required></div>
-          <div class="campo"><label>Teléfono</label><input type="tel" id="refPerAval1Telefono" required></div>
-          <div class="campo"><label>Nombre</label><input type="text" id="refPerAval2Nombre" required></div>
-          <div class="campo"><label>Dirección</label><input type="text" id="refPerAval2Direccion" required></div>
-          <div class="campo"><label>Teléfono</label><input type="tel" id="refPerAval2Telefono" required></div>
+        <div class="subtitulo">Dirección del Aval</div>
+        <div class="grid-4">
+          <div class="campo span-2">
+            <label>Calle</label>
+            <input type="text" id="avalCalle" required>
+          </div>
+          <div class="campo">
+            <label>Número</label>
+            <input type="text" id="avalNumero" required>
+          </div>
+          <div class="campo">
+            <label>Colonia</label>
+            <input type="text" id="avalColonia" required>
+          </div>
+          <div class="campo">
+            <label>Población</label>
+            <input type="text" id="avalPoblacion" required>
+          </div>
+          <div class="campo">
+            <label>Ciudad</label>
+            <input type="text" id="avalCiudad" required>
+          </div>
+          <div class="campo">
+            <label>Estado</label>
+            <input type="text" id="avalEstado" required>
+          </div>
+          <div class="campo">
+            <label>C.P.</label>
+            <input type="text" id="avalCp" maxlength="5" required>
+          </div>
         </div>
 
-        <div class="subtitulo">Referencias familiares del aval</div>
+        <div class="subtitulo">Datos Laborales e Ingresos del Aval</div>
         <div class="grid">
-          <div class="campo"><label>Nombre</label><input type="text" id="refFamAval1Nombre" required></div>
-          <div class="campo"><label>Dirección</label><input type="text" id="refFamAval1Direccion" required></div>
-          <div class="campo"><label>Teléfono</label><input type="tel" id="refFamAval1Telefono" required></div>
-          <div class="campo"><label>Nombre</label><input type="text" id="refFamAval2Nombre" required></div>
-          <div class="campo"><label>Dirección</label><input type="text" id="refFamAval2Direccion" required></div>
-          <div class="campo"><label>Teléfono</label><input type="tel" id="refFamAval2Telefono" required></div>
+          <div class="campo">
+            <label>Nombre del Trabajo / Empresa</label>
+            <input type="text" id="avalTrabNombre" required>
+          </div>
+          <div class="campo">
+            <label>Ocupación / Puesto</label>
+            <input type="text" id="avalTrabPuesto" required>
+          </div>
+          <div class="campo">
+            <label>Teléfono del Trabajo</label>
+            <input type="tel" id="avalTrabTelefono" required>
+          </div>
+          <div class="campo full">
+            <label>Dirección del Trabajo</label>
+            <input type="text" id="avalTrabDireccion" required>
+          </div>
+          <div class="campo">
+            <label>Periodicidad de Ingresos</label>
+            <div class="chips" data-grupo="avalFrecuenciaIngreso">
+              <div class="chip" data-valor="Semanal" onclick="seleccionarChip(this)">Semanal</div>
+              <div class="chip" data-valor="Quincenal" onclick="seleccionarChip(this)">Quincenal</div>
+            </div>
+          </div>
+          <div class="campo">
+            <label>Monto de Ingresos ($)</label>
+            <input type="number" class="eval-aval" id="avalIngresos" step="0.01" placeholder="0.00" required>
+          </div>
         </div>
+
+        <div class="subtitulo">
+          <span>Gastos Desglosados del Aval ($)</span>
+          <span class="badge-total" id="avalTotalGastosBadge">Total Gastos: $0.00</span>
+        </div>
+        <div class="grid-4">
+          <div class="campo"><label>Renta ($)</label><input type="number" class="gasto-aval eval-aval" id="avalGastoRenta" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Luz ($)</label><input type="number" class="gasto-aval eval-aval" id="avalGastoLuz" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Gas ($)</label><input type="number" class="gasto-aval eval-aval" id="avalGastoGas" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>TV por Cable ($)</label><input type="number" class="gasto-aval eval-aval" id="avalGastoTv" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Internet ($)</label><input type="number" class="gasto-aval eval-aval" id="avalGastoInternet" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Alimentos ($)</label><input type="number" class="gasto-aval eval-aval" id="avalGastoAlimentos" step="0.01" placeholder="0.00" required></div>
+          <div class="campo"><label>Transporte ($)</label><input type="number" class="gasto-aval eval-aval" id="avalGastoTransporte" step="0.01" placeholder="0.00" required></div>
+        </div>
+
+        <div class="capacidad-box">
+          <div class="cap-item">
+            <small>Ingreso Semanal Equiv.</small>
+            <strong id="avalIngresoSemanalTxt">$0.00</strong>
+          </div>
+          <div class="cap-item">
+            <small>Total Gastos + Dependientes</small>
+            <strong id="avalEgresoTotalTxt">$0.00</strong>
+          </div>
+          <div class="cap-item destacado positiva" id="avalCapacidadCard">
+            <small>Capacidad de Pago Semanal</small>
+            <strong id="avalCapacidadSemanalTxt">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="subtitulo">Referencias del Aval</div>
+        <div class="ref-card">
+          <div class="ref-card-title">Referencia Personal</div>
+          <div class="grid-4">
+            <div class="campo"><label>Nombre(s)</label><input type="text" id="avalRefPerNombre" required></div>
+            <div class="campo"><label>Apellido Paterno</label><input type="text" id="avalRefPerApPaterno" required></div>
+            <div class="campo"><label>Apellido Materno</label><input type="text" id="avalRefPerApMaterno" required></div>
+            <div class="campo"><label>Teléfono</label><input type="tel" id="avalRefPerTelefono" required></div>
+            <div class="campo span-2"><label>Calle</label><input type="text" id="avalRefPerCalle" required></div>
+            <div class="campo"><label>Número</label><input type="text" id="avalRefPerNumero" required></div>
+            <div class="campo"><label>Colonia</label><input type="text" id="avalRefPerColonia" required></div>
+            <div class="campo"><label>Población</label><input type="text" id="avalRefPerPoblacion" required></div>
+            <div class="campo"><label>Ciudad</label><input type="text" id="avalRefPerCiudad" required></div>
+            <div class="campo"><label>Estado</label><input type="text" id="avalRefPerEstado" required></div>
+            <div class="campo"><label>C.P.</label><input type="text" id="avalRefPerCp" maxlength="5" required></div>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-card-title">Referencia Familiar</div>
+          <div class="grid-4">
+            <div class="campo"><label>Nombre(s)</label><input type="text" id="avalRefFamNombre" required></div>
+            <div class="campo"><label>Apellido Paterno</label><input type="text" id="avalRefFamApPaterno" required></div>
+            <div class="campo"><label>Apellido Materno</label><input type="text" id="avalRefFamApMaterno" required></div>
+            <div class="campo"><label>Teléfono</label><input type="tel" id="avalRefFamTelefono" required></div>
+            <div class="campo span-2"><label>Calle</label><input type="text" id="avalRefFamCalle" required></div>
+            <div class="campo"><label>Número</label><input type="text" id="avalRefFamNumero" required></div>
+            <div class="campo"><label>Colonia</label><input type="text" id="avalRefFamColonia" required></div>
+            <div class="campo"><label>Población</label><input type="text" id="avalRefFamPoblacion" required></div>
+            <div class="campo"><label>Ciudad</label><input type="text" id="avalRefFamCiudad" required></div>
+            <div class="campo"><label>Estado</label><input type="text" id="avalRefFamEstado" required></div>
+            <div class="campo"><label>C.P.</label><input type="text" id="avalRefFamCp" maxlength="5" required></div>
+          </div>
+        </div>
+
       </div>
     </div>
 
+    <!-- 4. CONDICIONES DEL CRÉDITO SOLICITADO Y SIMULADOR EN TIEMPO REAL -->
     <div class="seccion">
-      <div class="seccion-titulo rojo">Crédito solicitado</div>
+      <div class="seccion-titulo rojo">4. Condiciones del Crédito Solicitado y Simulador en Tiempo Real</div>
       <div class="seccion-body">
-        <div class="grid">
-          <div class="campo">
-            <label>Monto solicitado</label>
-            <input type="number" id="montoSolicitado" step="0.01" required>
+
+        <!-- BARRA DE DESPLAZAMIENTO PARA MONTO SOLICITADO -->
+        <div class="slider-panel">
+          <div class="slider-header">
+            <span>Monto Solicitado (Desliza de $1,000 en $1,000)</span>
+            <div class="slider-monto-valor" id="montoSolicitadoDisplay">$5,000.00 <small>MXN</small></div>
           </div>
+          <input type="range" class="monto-slider" id="montoSolicitado" min="1000" max="15000" step="1000" value="5000">
+          <div class="slider-ticks">
+            <span>$1,000</span>
+            <span>$5,000</span>
+            <span>$10,000</span>
+            <span>$15,000</span>
+          </div>
+        </div>
+
+        <div class="grid-condiciones">
           <div class="campo">
-            <label>Plazo solicitado</label>
+            <label>Plazo Solicitado</label>
             <input type="text" id="plazoSolicitado" placeholder="Ej. 15 semanas" required>
           </div>
           <div class="campo">
-            <label>Pago semanal acordado</label>
-            <input type="number" id="pagoSemanalAcordado" step="0.01" required>
+            <label>Pago Semanal / Diario Acordado ($)</label>
+            <input type="number" id="pagoSemanalAcordado" step="0.01" placeholder="0.00" required>
+          </div>
+          <div class="campo">
+            <label>Multa (1 atraso)</label>
+            <input type="text" class="campo-multa" id="multa1Atraso" value="$50.00" readonly required>
+          </div>
+          <div class="campo">
+            <label>Multa (> 2 atrasos)</label>
+            <input type="text" class="campo-multa" id="multaMas2Atrasos" value="$100.00" readonly required>
           </div>
         </div>
+
+        <div class="rango-banner" id="rangoBanner">
+          <span><strong>Rango de productos:</strong> $1,000.00 a $15,000.00 MXN (incrementos de $1,000.00)</span>
+          <span id="fechasBaseInfo">Fecha de solicitud: --</span>
+        </div>
+
+        <div class="subtitulo">Cálculos en Tiempo Real de los 3 Tipos de Crédito</div>
+        <div class="sim-grid" id="simuladorGrid"></div>
       </div>
     </div>
 
   </div>
 
   <div class="acciones">
-    <button class="btn btn-primary" id="btnPdf" onclick="generarPdf()">📄 Generar PDF</button>
-    <button class="btn btn-whatsapp" id="btnWhatsapp" onclick="enviarWhatsApp()" disabled>💬 Enviar por WhatsApp (+52 220 786 3287)</button>
+    <button class="btn btn-primary" id="btnPdf" onclick="generarPdf()">📄 Generar PDF Tamaño Carta</button>
+    <button class="btn btn-whatsapp" id="btnWhatsapp" onclick="enviarWhatsApp()" disabled>💬 Enviar por WhatsApp</button>
     <button class="btn btn-limpiar" onclick="limpiarFormulario()">🗑 Limpiar formulario</button>
   </div>
 
@@ -356,46 +1028,278 @@
 
 <script>
   const WHATSAPP_NUMERO = '522207863287';
+  const MONTO_MIN = 1000;
+  const MONTO_MAX = 15000;
+  const MONTO_DEFAULT = 5000;
+  const AJUSTE_POR_DEPENDIENTE_SEMANAL = 150;
+  const MULTA_1_ATRASO_TXT = '$50.00';
+  const MULTA_MAS_2_ATRASOS_TXT = '$100.00';
+
   let folioActual = '';
+  let fechaSolicitudObj = new Date();
   let pdfGenerado = false;
+  let productoSeleccionadoId = '';
 
   function generarFolio() {
-    const anio = new Date().getFullYear();
+    const anio = fechaSolicitudObj.getFullYear();
     const random = Math.floor(Math.random() * 9000) + 1000;
-    return 'CRE-' + anio + '-' + random;
+    return `CRE-${anio}-${random}`;
+  }
+
+  function formatearFechaObj(dateObj) {
+    return String(dateObj.getDate()).padStart(2, '0') + '/' +
+           String(dateObj.getMonth() + 1).padStart(2, '0') + '/' +
+           dateObj.getFullYear();
+  }
+
+  function sumarDias(dateObj, dias) {
+    const copia = new Date(dateObj.getTime());
+    copia.setDate(copia.getDate() + dias);
+    return copia;
+  }
+
+  function formatearMoneda(val) {
+    const num = parseFloat(val);
+    if (isNaN(num)) return '$0.00';
+    return '$' + num.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatearFechaInput(fechaIso) {
+    if (!fechaIso || !fechaIso.includes('-')) return fechaIso || '';
+    const [y, m, d] = fechaIso.split('-');
+    return `${d}/${m}/${y}`;
   }
 
   function actualizarEncabezado() {
-    const zona = document.getElementById('zona').value || 'Tecamachalco';
-    const agente = document.getElementById('agente').value || 'Verónica';
-    document.getElementById('zonaTexto').textContent = zona;
-    document.getElementById('agenteTexto').textContent = agente;
+    document.getElementById('zonaTexto').textContent = document.getElementById('zona').value || 'Tecamachalco';
+    document.getElementById('agenteTexto').textContent = document.getElementById('agente').value || 'Verónica';
+    document.getElementById('fechaTexto').textContent = formatearFechaObj(fechaSolicitudObj);
+    document.getElementById('fechasBaseInfo').textContent = `Fecha de solicitud: ${formatearFechaObj(fechaSolicitudObj)}`;
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    folioActual = generarFolio();
-    document.getElementById('folioTexto').textContent = folioActual;
-    const hoy = new Date();
-    const fechaStr = String(hoy.getDate()).padStart(2, '0') + '/' +
-                     String(hoy.getMonth() + 1).padStart(2, '0') + '/' +
-                     hoy.getFullYear();
-    document.getElementById('fechaTexto').textContent = fechaStr;
-    ['zona', 'agente'].forEach(id => {
-      document.getElementById(id).addEventListener('input', actualizarEncabezado);
-    });
-  });
+  function actualizarVisualSlider(monto) {
+    const display = document.getElementById('montoSolicitadoDisplay');
+    display.innerHTML = `${formatearMoneda(monto)} <small>MXN</small>`;
+
+    const slider = document.getElementById('montoSolicitado');
+    const porcentaje = ((monto - MONTO_MIN) / (MONTO_MAX - MONTO_MIN)) * 100;
+    slider.style.background = `linear-gradient(90deg, #0A367A ${porcentaje}%, #CBD5E1 ${porcentaje}%)`;
+  }
+
+  function val(id) {
+    return (document.getElementById(id).value || '').trim();
+  }
+
+  function numVal(id) {
+    const n = parseFloat(document.getElementById(id).value);
+    return isNaN(n) ? 0 : n;
+  }
 
   function seleccionarChip(el) {
     const grupo = el.parentElement;
     grupo.querySelectorAll('.chip').forEach(c => c.classList.remove('seleccionado'));
     el.classList.add('seleccionado');
+    recalcularTodo();
   }
 
   function obtenerChip(grupoNombre) {
-    const grupo = document.querySelector('[data-grupo="' + grupoNombre + '"]');
-    const sel = grupo.querySelector('.chip.seleccionado');
+    const grupo = document.querySelector(`[data-grupo="${grupoNombre}"]`);
+    const sel = grupo ? grupo.querySelector('.chip.seleccionado') : null;
     return sel ? sel.dataset.valor : '';
   }
+
+  function calcularEvaluacionPersona(prefijo, claseGasto, badgeId) {
+    let sumaGastos = 0;
+    document.querySelectorAll('.' + claseGasto).forEach(inp => {
+      const v = parseFloat(inp.value);
+      if (!isNaN(v)) sumaGastos += v;
+    });
+
+    const dependientes = Math.max(0, Math.floor(numVal(prefijo + 'Dependientes')));
+    const ajusteDependientes = dependientes * AJUSTE_POR_DEPENDIENTE_SEMANAL;
+    const egresoTotal = sumaGastos + ajusteDependientes;
+
+    const ingresoCapturado = numVal(prefijo + 'Ingresos');
+    const frecuencia = obtenerChip(prefijo + 'FrecuenciaIngreso');
+    const ingresoSemanal = frecuencia === 'Quincenal' ? ingresoCapturado / 2 : ingresoCapturado;
+    const capacidadSemanal = ingresoSemanal - egresoTotal;
+
+    document.getElementById(badgeId).textContent = 'Total Gastos: ' + formatearMoneda(sumaGastos);
+    document.getElementById(prefijo + 'IngresoSemanalTxt').textContent = formatearMoneda(ingresoSemanal);
+    document.getElementById(prefijo + 'EgresoTotalTxt').textContent = formatearMoneda(egresoTotal);
+    document.getElementById(prefijo + 'CapacidadSemanalTxt').textContent = formatearMoneda(capacidadSemanal);
+
+    const card = document.getElementById(prefijo + 'CapacidadCard');
+    card.classList.remove('positiva', 'negativa');
+    card.classList.add(capacidadSemanal >= 0 ? 'positiva' : 'negativa');
+
+    return {
+      sumaGastos,
+      dependientes,
+      ajusteDependientes,
+      egresoTotal,
+      ingresoSemanal,
+      capacidadSemanal
+    };
+  }
+
+  function calcularTresProductos(monto) {
+    // Producto 1: 15 semanas, total = monto * 1.425, pago semanal = total / 15
+    // Desembolso = solicitud + 3 días, primer pago = desembolso + 8 días, liquidación = primer pago + (14 * 7 días)
+    const p1Total = monto * 1.425;
+    const p1PagoSemanal = p1Total / 15;
+    const p1Desembolso = sumarDias(fechaSolicitudObj, 3);
+    const p1PrimerPago = sumarDias(p1Desembolso, 8);
+    const p1Liquidacion = sumarDias(p1PrimerPago, 14 * 7);
+
+    // Producto 2: 30 semanas, total = monto * 1.55, pago semanal = total / 30
+    // Desembolso = solicitud + 3 días, primer pago = desembolso + 8 días, liquidación = primer pago + (29 * 7 días)
+    const p2Total = monto * 1.55;
+    const p2PagoSemanal = p2Total / 30;
+    const p2Desembolso = sumarDias(fechaSolicitudObj, 3);
+    const p2PrimerPago = sumarDias(p2Desembolso, 8);
+    const p2Liquidacion = sumarDias(p2PrimerPago, 29 * 7);
+
+    // Producto 3: 21 días, total = monto * 1.5, pago diario = total / 21
+    // Desembolso = solicitud + 1 día, primer pago = desembolso + 1 día, liquidación = primer pago + 20 días
+    const p3Total = monto * 1.5;
+    const p3PagoDiario = p3Total / 21;
+    const p3Desembolso = sumarDias(fechaSolicitudObj, 1);
+    const p3PrimerPago = sumarDias(p3Desembolso, 1);
+    const p3Liquidacion = sumarDias(p3PrimerPago, 20);
+
+    return [
+      {
+        id: 'prod1',
+        nombre: 'Producto 1',
+        etiqueta: '15 semanas',
+        plazoTexto: '15 semanas',
+        tipoPagoLabel: 'Pago Semanal',
+        pagoUnitario: p1PagoSemanal,
+        totalPagar: p1Total,
+        fechaDesembolso: formatearFechaObj(p1Desembolso),
+        fechaPrimerPago: formatearFechaObj(p1PrimerPago),
+        fechaLiquidacion: formatearFechaObj(p1Liquidacion),
+        pagoEquivalenteSemanal: p1PagoSemanal
+      },
+      {
+        id: 'prod2',
+        nombre: 'Producto 2',
+        etiqueta: '30 semanas',
+        plazoTexto: '30 semanas',
+        tipoPagoLabel: 'Pago Semanal',
+        pagoUnitario: p2PagoSemanal,
+        totalPagar: p2Total,
+        fechaDesembolso: formatearFechaObj(p2Desembolso),
+        fechaPrimerPago: formatearFechaObj(p2PrimerPago),
+        fechaLiquidacion: formatearFechaObj(p2Liquidacion),
+        pagoEquivalenteSemanal: p2PagoSemanal
+      },
+      {
+        id: 'prod3',
+        nombre: 'Producto 3',
+        etiqueta: '21 días',
+        plazoTexto: '21 días',
+        tipoPagoLabel: 'Pago Diario',
+        pagoUnitario: p3PagoDiario,
+        totalPagar: p3Total,
+        fechaDesembolso: formatearFechaObj(p3Desembolso),
+        fechaPrimerPago: formatearFechaObj(p3PrimerPago),
+        fechaLiquidacion: formatearFechaObj(p3Liquidacion),
+        pagoEquivalenteSemanal: p3PagoDiario * 7
+      }
+    ];
+  }
+
+  function renderSimuladorCreditos(evalCli) {
+    const monto = numVal('montoSolicitado');
+    actualizarVisualSlider(monto);
+
+    const productos = calcularTresProductos(monto);
+
+    if (productoSeleccionadoId) {
+      const prodSel = productos.find(p => p.id === productoSeleccionadoId);
+      if (prodSel) {
+        document.getElementById('plazoSolicitado').value = prodSel.plazoTexto;
+        document.getElementById('pagoSemanalAcordado').value = prodSel.pagoUnitario.toFixed(2);
+      }
+    }
+
+    const grid = document.getElementById('simuladorGrid');
+
+    grid.innerHTML = productos.map(prod => {
+      const estaActivo = productoSeleccionadoId === prod.id;
+      const cubreCapacidad = evalCli.capacidadSemanal >= prod.pagoEquivalenteSemanal;
+
+      const estadoHtml = cubreCapacidad
+        ? '<div class="viabilidad-badge viabilidad-ok">✔ Cubierto por capacidad del cliente</div>'
+        : '<div class="viabilidad-badge viabilidad-warn">⚠ Pago superior a capacidad estimada</div>';
+
+      return `
+        <div class="prod-card ${estaActivo ? 'activo' : ''}" id="card_${prod.id}">
+          <div>
+            <div class="prod-header">
+              <span class="prod-nombre">${prod.nombre}</span>
+              <span class="prod-tag">${prod.etiqueta}</span>
+            </div>
+            <div class="prod-pago-destacado" style="margin-top:10px;">
+              <small>${prod.tipoPagoLabel}</small>
+              <strong>${formatearMoneda(prod.pagoUnitario)}</strong>
+            </div>
+            <div style="margin-top:8px;">
+              <div class="prod-fila"><span>Plazo:</span><strong>${prod.plazoTexto}</strong></div>
+              <div class="prod-fila"><span>Total a pagar:</span><strong>${formatearMoneda(prod.totalPagar)}</strong></div>
+              <div class="prod-fila"><span>Desembolso:</span><strong>${prod.fechaDesembolso}</strong></div>
+              <div class="prod-fila"><span>Primer pago:</span><strong>${prod.fechaPrimerPago}</strong></div>
+              <div class="prod-fila"><span>Liquidación:</span><strong>${prod.fechaLiquidacion}</strong></div>
+            </div>
+          </div>
+          <div>
+            <div style="margin-bottom:8px;">${estadoHtml}</div>
+            <button type="button" class="btn-usar-prod" style="width:100%;" onclick="aplicarProducto('${prod.id}', '${prod.plazoTexto}', ${prod.pagoUnitario.toFixed(2)})">
+              ${estaActivo ? '✓ Seleccionado en solicitud' : 'Aplicar este producto'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function aplicarProducto(id, plazoTexto, pagoUnitario) {
+    productoSeleccionadoId = id;
+    document.getElementById('plazoSolicitado').value = plazoTexto;
+    document.getElementById('pagoSemanalAcordado').value = pagoUnitario;
+    recalcularTodo();
+  }
+
+  function recalcularTodo() {
+    const evalCli = calcularEvaluacionPersona('cli', 'gasto-cli', 'cliTotalGastosBadge');
+    calcularEvaluacionPersona('aval', 'gasto-aval', 'avalTotalGastosBadge');
+    renderSimuladorCreditos(evalCli);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    fechaSolicitudObj = new Date();
+    folioActual = generarFolio();
+    document.getElementById('folioTexto').textContent = folioActual;
+    actualizarEncabezado();
+
+    ['zona', 'agente'].forEach(id => {
+      document.getElementById(id).addEventListener('input', actualizarEncabezado);
+    });
+
+    ['cliCurp', 'avalCurp'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        e.target.value = e.target.value.toUpperCase();
+      });
+    });
+
+    document.querySelectorAll('.eval-cli, .eval-aval, #montoSolicitado').forEach(inp => {
+      inp.addEventListener('input', recalcularTodo);
+    });
+
+    recalcularTodo();
+  });
 
   function mostrarMensaje(texto, tipo) {
     const el = document.getElementById('mensaje');
@@ -404,29 +1308,42 @@
   }
 
   function validarFormulario() {
+    document.querySelectorAll('.error-input').forEach(el => el.classList.remove('error-input'));
     const requeridos = document.querySelectorAll('#contenidoPdf input[required]');
     for (const input of requeridos) {
       if (!input.value.trim()) {
         input.focus();
-        input.style.borderColor = '#B71C1C';
-        mostrarMensaje('Falta llenar: ' + (input.previousElementSibling?.textContent || 'un campo'), 'error');
+        input.classList.add('error-input');
+        const label = input.previousElementSibling?.textContent || 'un campo obligatorio';
+        mostrarMensaje('Falta llenar el campo: ' + label, 'error');
         return false;
       }
-      input.style.borderColor = '#90CAF9';
     }
-    if (!obtenerChip('sexoCliente') || !obtenerChip('estadoCivilCliente')) {
-      mostrarMensaje('Selecciona sexo y estado civil del cliente.', 'error');
-      return false;
-    }
-    if (!obtenerChip('sexoAval') || !obtenerChip('estadoCivilAval')) {
-      mostrarMensaje('Selecciona sexo y estado civil del aval.', 'error');
-      return false;
+
+    const gruposChips = [
+      { id: 'cliSexo', nombre: 'Sexo del cliente' },
+      { id: 'cliEstadoCivil', nombre: 'Estado civil del cliente' },
+      { id: 'cliFrecuenciaIngreso', nombre: 'Periodicidad de ingresos del cliente' },
+      { id: 'avalSexo', nombre: 'Sexo del aval' },
+      { id: 'avalEstadoCivil', nombre: 'Estado civil del aval' },
+      { id: 'avalFrecuenciaIngreso', nombre: 'Periodicidad de ingresos del aval' }
+    ];
+
+    for (const g of gruposChips) {
+      if (!obtenerChip(g.id)) {
+        mostrarMensaje('Selecciona una opción en: ' + g.nombre + '.', 'error');
+        return false;
+      }
     }
     return true;
   }
 
-  function valor(id) {
-    return document.getElementById(id).value || '';
+  function armarNombreCompleto(prefijo) {
+    return `${val(prefijo + 'Nombre')} ${val(prefijo + 'ApPaterno')} ${val(prefijo + 'ApMaterno')}`.trim();
+  }
+
+  function armarDireccionCompleta(prefijo) {
+    return `${val(prefijo + 'Calle')} #${val(prefijo + 'Numero')}, Col. ${val(prefijo + 'Colonia')}, ${val(prefijo + 'Poblacion')}, ${val(prefijo + 'Ciudad')}, ${val(prefijo + 'Estado')}, C.P. ${val(prefijo + 'Cp')}`;
   }
 
   function generarPdf() {
@@ -434,155 +1351,309 @@
 
     const btn = document.getElementById('btnPdf');
     btn.disabled = true;
-    btn.textContent = '⏳ Generando PDF...';
+    btn.textContent = '⏳ Generando documento...';
 
     try {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: 'mm', format: 'letter', orientation: 'portrait' });
 
-      const anchoPagina = doc.internal.pageSize.getWidth(); // 215.9 mm
-      const altoPagina = doc.internal.pageSize.getHeight(); // 279.4 mm
-      const margen = 8;
-      let y = margen;
+      const pageW = doc.internal.pageSize.getWidth();  // 215.9
+      const pageH = doc.internal.pageSize.getHeight(); // 279.4
+      const margin = 8.5;
+      const contentW = pageW - (margin * 2);           // 198.9 mm
+      let y = 7.5;
 
-      // === ENCABEZADO ===
-      doc.setFillColor(13, 71, 161);
-      doc.rect(margen, y, anchoPagina - margen * 2, 14, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.text('CREFIEFECTIVO', anchoPagina / 2, y + 6, { align: 'center' });
-      doc.setFontSize(7);
-      doc.setFont('helvetica', 'normal');
-      doc.text('Solicitud de Crédito Personal en Efectivo', anchoPagina / 2, y + 10, { align: 'center' });
+      const cAzulOscuro = [10, 54, 122];
+      const cAzulMedio  = [21, 101, 192];
+      const cAzulSuave  = [232, 241, 252];
+      const cRojo       = [183, 28, 28];
+      const cGrisFondo  = [248, 250, 252];
+      const cBorde      = [190, 205, 222];
+      const cTextoOsc   = [15, 23, 42];
+      const cTextoEt    = [71, 85, 105];
 
-      doc.setFillColor(183, 28, 28);
-      doc.rect(margen, y + 14, anchoPagina - margen * 2, 1, 'F');
+      function dibujarCelda(x, topY, w, h, etiqueta, texto, opciones = {}) {
+        doc.setFillColor(...(opciones.bg || cGrisFondo));
+        doc.setDrawColor(...(opciones.border || cBorde));
+        doc.setLineWidth(0.2);
+        doc.rect(x, topY, w, h, 'FD');
 
-      y += 17;
-      doc.setTextColor(0, 0, 0);
-      doc.setFontSize(6);
-      doc.setFont('helvetica', 'bold');
-      doc.text('Folio: ' + folioActual, margen, y);
-      doc.text('Zona: ' + valor('zona'), margen + 45, y);
-      doc.text('Agente: ' + valor('agente'), margen + 95, y);
-      const hoy = new Date();
-      doc.text('Fecha: ' + String(hoy.getDate()).padStart(2,'0') + '/' + String(hoy.getMonth()+1).padStart(2,'0') + '/' + hoy.getFullYear(), margen + 150, y);
-      y += 4;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(4.5);
+        doc.setTextColor(...(opciones.labelColor || cTextoEt));
+        doc.text(etiqueta.toUpperCase(), x + 1.4, topY + 2.1);
 
-      // Funciones compactas
-      function seccion(titulo, color) {
-        doc.setFillColor(color[0], color[1], color[2]);
-        doc.rect(margen, y, anchoPagina - margen * 2, 4.5, 'F');
+        doc.setFont('helvetica', opciones.bold ? 'bold' : 'normal');
+        doc.setFontSize(opciones.fontSize || 6.1);
+        doc.setTextColor(...(opciones.textColor || cTextoOsc));
+        const maxTextW = w - 2.8;
+        const lineas = doc.splitTextToSize(String(texto || '-'), maxTextW);
+        doc.text(lineas[0], x + 1.4, topY + 5.1);
+      }
+
+      function dibujarSeccion(titulo, colorRGB) {
+        doc.setFillColor(...colorRGB);
+        doc.rect(margin, y, contentW, 4.3, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.9);
         doc.setTextColor(255, 255, 255);
-        doc.setFontSize(8);
-        doc.setFont('helvetica', 'bold');
-        doc.text(titulo, margen + 2, y + 3);
-        y += 6;
-        doc.setTextColor(0, 0, 0);
+        doc.text(titulo, margin + 2.0, y + 3.0);
+        y += 4.3;
       }
 
-      function filaDoble(et1, val1, et2, val2) {
-        doc.setFontSize(5.5);
+      function dibujarSubtitulo(titulo) {
+        doc.setFillColor(...cAzulSuave);
+        doc.setDrawColor(...cBorde);
+        doc.rect(margin, y, contentW, 3.3, 'FD');
         doc.setFont('helvetica', 'bold');
-        doc.text(et1 + ':', margen, y);
-        doc.text(et2 + ':', margen + 100, y);
-        y += 2.5;
+        doc.setFontSize(5.3);
+        doc.setTextColor(...cAzulOscuro);
+        doc.text(titulo.toUpperCase(), margin + 2.0, y + 2.3);
+        y += 3.3;
+      }
+
+      // ================= ENCABEZADO =================
+      doc.setFillColor(...cAzulOscuro);
+      doc.rect(margin, y, contentW, 12.2, 'F');
+
+      doc.setFillColor(255, 255, 255);
+      doc.circle(margin + 7.5, y + 6.1, 4.1, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.8);
+      doc.setTextColor(...cAzulOscuro);
+      doc.text('CE', margin + 7.5, y + 7.3, { align: 'center' });
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(12.2);
+      doc.text('CREDIEFECTIVO', margin + 14.5, y + 5.8);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.6);
+      doc.text('SOLICITUD DE CRÉDITO PERSONAL EN EFECTIVO', margin + 14.5, y + 9.8);
+
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(margin + contentW - 45, y + 1.6, 42, 9.0, 1.5, 1.5, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(4.8);
+      doc.setTextColor(...cTextoEt);
+      doc.text('FOLIO DE SOLICITUD', margin + contentW - 24, y + 4.3, { align: 'center' });
+      doc.setFontSize(7.8);
+      doc.setTextColor(...cRojo);
+      doc.text(folioActual, margin + contentW - 24, y + 8.6, { align: 'center' });
+
+      y += 12.2;
+      doc.setFillColor(...cRojo);
+      doc.rect(margin, y, contentW, 0.9, 'F');
+      y += 0.9;
+
+      const wMeta = contentW / 3;
+      dibujarCelda(margin, y, wMeta, 5.8, 'Zona / Sucursal', val('zona'), { bold: true });
+      dibujarCelda(margin + wMeta, y, wMeta, 5.8, 'Agente de Crédito', val('agente'), { bold: true });
+      dibujarCelda(margin + wMeta * 2, y, wMeta, 5.8, 'Fecha de Solicitud', formatearFechaObj(fechaSolicitudObj), { bold: true });
+      y += 7.0;
+
+      // ================= BLOQUE PERSONA =================
+      function renderPersona(tituloSeccion, colorSeccion, prefijo, claseGasto, badgeId) {
+        dibujarSeccion(tituloSeccion, colorSeccion);
+        const hC = 5.8;
+        const evalData = calcularEvaluacionPersona(prefijo, claseGasto, badgeId);
+
+        const wNom = 107.9;
+        const wNac = 34;
+        const wSex = 25;
+        const wDep = contentW - (wNom + wNac + wSex);
+        dibujarCelda(margin, y, wNom, hC, 'Nombre Completo (Nombre, Ap. Paterno, Ap. Materno)', armarNombreCompleto(prefijo), { bold: true });
+        dibujarCelda(margin + wNom, y, wNac, hC, 'Fecha de Nacimiento', formatearFechaInput(val(prefijo + 'FechaNac')));
+        dibujarCelda(margin + wNom + wNac, y, wSex, hC, 'Sexo', obtenerChip(prefijo + 'Sexo'));
+        dibujarCelda(margin + wNom + wNac + wSex, y, wDep, hC, 'Dependientes Econ.', String(evalData.dependientes), { bold: true });
+        y += hC;
+
+        const wCurp = 54;
+        const wEst  = 28;
+        const wTel  = 34;
+        const wPues = contentW - (wCurp + wEst + wTel);
+        dibujarCelda(margin, y, wCurp, hC, 'CURP', val(prefijo + 'Curp').toUpperCase(), { bold: true });
+        dibujarCelda(margin + wCurp, y, wEst, hC, 'Estado Civil', obtenerChip(prefijo + 'EstadoCivil'));
+        dibujarCelda(margin + wCurp + wEst, y, wTel, hC, 'Teléfono', val(prefijo + 'Telefono'));
+        dibujarCelda(margin + wCurp + wEst + wTel, y, wPues, hC, 'Ocupación / Puesto', val(prefijo + 'TrabPuesto'));
+        y += hC;
+
+        dibujarCelda(margin, y, contentW, hC, 'Dirección Particular (Calle, Núm, Col, Pob, Cd, Edo, C.P.)', armarDireccionCompleta(prefijo));
+        y += hC;
+
+        const wTrabNom = 60;
+        const wTrabDir = 104.9;
+        const wTrabTel = 34;
+        dibujarCelda(margin, y, wTrabNom, hC, 'Nombre del Trabajo', val(prefijo + 'TrabNombre'));
+        dibujarCelda(margin + wTrabNom, y, wTrabDir, hC, 'Dirección del Trabajo', val(prefijo + 'TrabDireccion'));
+        dibujarCelda(margin + wTrabNom + wTrabDir, y, wTrabTel, hC, 'Teléfono Trabajo', val(prefijo + 'TrabTelefono'));
+        y += hC;
+
+        const wG8 = contentW / 8;
+        dibujarCelda(margin, y, wG8, hC, 'Renta', formatearMoneda(val(prefijo + 'GastoRenta')));
+        dibujarCelda(margin + wG8 * 1, y, wG8, hC, 'Luz', formatearMoneda(val(prefijo + 'GastoLuz')));
+        dibujarCelda(margin + wG8 * 2, y, wG8, hC, 'Gas', formatearMoneda(val(prefijo + 'GastoGas')));
+        dibujarCelda(margin + wG8 * 3, y, wG8, hC, 'TV Cable', formatearMoneda(val(prefijo + 'GastoTv')));
+        dibujarCelda(margin + wG8 * 4, y, wG8, hC, 'Internet', formatearMoneda(val(prefijo + 'GastoInternet')));
+        dibujarCelda(margin + wG8 * 5, y, wG8, hC, 'Alimentos', formatearMoneda(val(prefijo + 'GastoAlimentos')));
+        dibujarCelda(margin + wG8 * 6, y, wG8, hC, 'Transporte', formatearMoneda(val(prefijo + 'GastoTransporte')));
+        dibujarCelda(margin + wG8 * 7, y, wG8, hC, 'Total Gastos', formatearMoneda(evalData.sumaGastos), { bold: true });
+        y += hC;
+
+        const freqIng = obtenerChip(prefijo + 'FrecuenciaIngreso');
+        const wCap = contentW / 3;
+        dibujarCelda(margin, y, wCap, hC, `Ingreso Semanal (${freqIng})`, formatearMoneda(evalData.ingresoSemanal), { bold: true, bg: [240, 249, 255] });
+        dibujarCelda(margin + wCap, y, wCap, hC, 'Egreso Ajustado (Gastos + Dep.)', formatearMoneda(evalData.egresoTotal));
+        dibujarCelda(margin + wCap * 2, y, wCap, hC, 'Capacidad de Pago Semanal', formatearMoneda(evalData.capacidadSemanal), {
+          bold: true,
+          bg: evalData.capacidadSemanal >= 0 ? [240, 253, 244] : [254, 242, 242],
+          textColor: evalData.capacidadSemanal >= 0 ? [21, 128, 61] : cRojo
+        });
+        y += hC;
+
+        dibujarSubtitulo('Referencias (Personal y Familiar)');
+        const wTipo = 19;
+        const wRefNom = 54;
+        const wRefDir = 99.9;
+        const wRefTel = 26;
+
+        const hHead = 3.2;
+        doc.setFillColor(241, 245, 249);
+        doc.setDrawColor(...cBorde);
+        [wTipo, wRefNom, wRefDir, wRefTel].reduce((acc, w) => {
+          doc.rect(acc, y, w, hHead, 'FD');
+          return acc + w;
+        }, margin);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(4.6);
+        doc.setTextColor(...cTextoEt);
+        doc.text('TIPO', margin + 1.4, y + 2.2);
+        doc.text('NOMBRE COMPLETO', margin + wTipo + 1.4, y + 2.2);
+        doc.text('DIRECCIÓN COMPLETA', margin + wTipo + wRefNom + 1.4, y + 2.2);
+        doc.text('TELÉFONO', margin + wTipo + wRefNom + wRefDir + 1.4, y + 2.2);
+        y += hHead;
+
+        const refs = [
+          { tipo: 'Personal', nom: armarNombreCompleto(prefijo + 'RefPer'), dir: armarDireccionCompleta(prefijo + 'RefPer'), tel: val(prefijo + 'RefPerTelefono') },
+          { tipo: 'Familiar', nom: armarNombreCompleto(prefijo + 'RefFam'), dir: armarDireccionCompleta(prefijo + 'RefFam'), tel: val(prefijo + 'RefFamTelefono') }
+        ];
+
+        refs.forEach((r, idx) => {
+          const hRow = 4.3;
+          doc.setFillColor(idx % 2 === 0 ? 255 : 250, idx % 2 === 0 ? 255 : 252, 255);
+          doc.setDrawColor(...cBorde);
+          [wTipo, wRefNom, wRefDir, wRefTel].reduce((acc, w) => {
+            doc.rect(acc, y, w, hRow, 'FD');
+            return acc + w;
+          }, margin);
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(5.7);
+          doc.setTextColor(...cAzulOscuro);
+          doc.text(r.tipo, margin + 1.4, y + 2.9);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(...cTextoOsc);
+          doc.text(doc.splitTextToSize(r.nom, wRefNom - 2.6)[0], margin + wTipo + 1.4, y + 2.9);
+          doc.text(doc.splitTextToSize(r.dir, wRefDir - 2.6)[0], margin + wTipo + wRefNom + 1.4, y + 2.9);
+          doc.text(doc.splitTextToSize(r.tel, wRefTel - 2.6)[0], margin + wTipo + wRefNom + wRefDir + 1.4, y + 2.9);
+          y += hRow;
+        });
+
+        y += 1.6;
+      }
+
+      renderPersona('1. DATOS DEL SOLICITANTE (CLIENTE)', cAzulOscuro, 'cli', 'gasto-cli', 'cliTotalGastosBadge');
+      renderPersona('2. DATOS DEL AVAL SOLIDARIO', cAzulMedio, 'aval', 'gasto-aval', 'avalTotalGastosBadge');
+
+      // ================= BLOQUE 3: CRÉDITO SOLICITADO Y COTIZACIÓN DE PRODUCTOS =================
+      dibujarSeccion('3. CONDICIONES DEL CRÉDITO SOLICITADO', cRojo);
+      const montoCap = numVal('montoSolicitado');
+      const hCred = 6.0;
+
+      dibujarCelda(margin, y, contentW, hCred, 'Monto Solicitado (Rango $1,000 - $15,000)', formatearMoneda(montoCap), {
+        bold: true, fontSize: 7.0, bg: [255, 245, 245], textColor: cRojo
+      });
+      y += hCred;
+
+      const wC4 = contentW / 4;
+      dibujarCelda(margin, y, wC4, hCred, 'Plazo Solicitado', val('plazoSolicitado'), {
+        bold: true, fontSize: 6.2, bg: [255, 245, 245]
+      });
+      dibujarCelda(margin + wC4, y, wC4, hCred, 'Pago Semanal / Diario Acordado', formatearMoneda(val('pagoSemanalAcordado')), {
+        bold: true, fontSize: 6.5, bg: [255, 245, 245], textColor: cAzulOscuro
+      });
+      dibujarCelda(margin + wC4 * 2, y, wC4, hCred, 'Multa (1 atraso)', val('multa1Atraso'), {
+        bold: true, fontSize: 6.5, bg: [255, 245, 245], textColor: cRojo
+      });
+      dibujarCelda(margin + wC4 * 3, y, wC4, hCred, 'Multa (> 2 atrasos)', val('multaMas2Atrasos'), {
+        bold: true, fontSize: 6.5, bg: [255, 245, 245], textColor: cRojo
+      });
+      y += hCred;
+
+      const productosPdf = calcularTresProductos(montoCap);
+      const wP3 = contentW / 3;
+      const hP3 = 6.3;
+      productosPdf.forEach((p, idx) => {
+        const px = margin + idx * wP3;
+        const resumen = `${p.tipoPagoLabel}: ${formatearMoneda(p.pagoUnitario)} | Tot: ${formatearMoneda(p.totalPagar)} | Des: ${p.fechaDesembolso} | 1er: ${p.fechaPrimerPago} | Liq: ${p.fechaLiquidacion}`;
+        dibujarCelda(px, y, wP3, hP3, `${p.nombre} (${p.etiqueta})`, resumen, {
+          fontSize: 4.8,
+          bg: productoSeleccionadoId === p.id ? [239, 246, 255] : [255, 255, 255]
+        });
+      });
+      y += hP3 + 1.5;
+
+      // ================= DECLARACIÓN Y FIRMAS =================
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(4.8);
+      doc.setTextColor(...cTextoEt);
+      const declaracion = 'Declaro bajo protesta de decir verdad que los datos asentados en la presente solicitud son verídicos y autorizo a CrediEfectivo a realizar las verificaciones domiciliarias, laborales y de referencias necesarias para el análisis de este crédito.';
+      doc.text(doc.splitTextToSize(declaracion, contentW), margin, y + 1.5);
+
+      const firmaY = Math.max(y + 11.2, pageH - 16.5);
+      const wFirma = 58;
+      const gapFirma = (contentW - (wFirma * 3)) / 2;
+
+      const firmantes = [
+        { titulo: 'FIRMA DEL SOLICITANTE', nombre: armarNombreCompleto('cli') },
+        { titulo: 'FIRMA DEL AVAL', nombre: armarNombreCompleto('aval') },
+        { titulo: 'NOMBRE Y FIRMA DEL AGENTE', nombre: val('agente') }
+      ];
+
+      firmantes.forEach((f, i) => {
+        const fx = margin + i * (wFirma + gapFirma);
+        doc.setDrawColor(...cTextoOsc);
+        doc.setLineWidth(0.3);
+        doc.line(fx, firmaY, fx + wFirma, firmaY);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(5.4);
+        doc.setTextColor(...cTextoOsc);
+        doc.text(f.titulo, fx + wFirma / 2, firmaY + 2.6, { align: 'center' });
+
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(6.5);
-        doc.rect(margen, y, 95, 4);
-        doc.text(val1 || ' ', margen + 1, y + 2.8);
-        doc.rect(margen + 100, y, 95, 4);
-        doc.text(val2 || ' ', margen + 101, y + 2.8);
-        y += 5;
-      }
+        doc.setFontSize(4.9);
+        doc.setTextColor(...cTextoEt);
+        doc.text(doc.splitTextToSize(f.nombre || '', wFirma)[0], fx + wFirma / 2, firmaY + 5.2, { align: 'center' });
+      });
 
-      function filaAncha(et, val) {
-        doc.setFontSize(5.5);
-        doc.setFont('helvetica', 'bold');
-        doc.text(et + ':', margen, y);
-        y += 2.5;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(6.5);
-        doc.rect(margen, y, 190, 4);
-        doc.text(val || ' ', margen + 1, y + 2.8);
-        y += 5;
-      }
+      doc.setFontSize(4.8);
+      doc.setTextColor(140, 150, 165);
+      doc.text(`CrediEfectivo • Zona ${val('zona')} • Documento generado electrónicamente (${folioActual})`, pageW / 2, pageH - 4.0, { align: 'center' });
 
-      function subtitulo(t) {
-        doc.setFillColor(227, 242, 253);
-        doc.rect(margen, y, anchoPagina - margen * 2, 3.5, 'F');
-        doc.setFontSize(6.5);
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(13, 71, 161);
-        doc.text(t, margen + 2, y + 2.5);
-        doc.setTextColor(0, 0, 0);
-        y += 5;
-      }
-
-      // === CLIENTE ===
-      seccion('DATOS DEL CLIENTE', [13, 71, 161]);
-      filaAncha('Nombre completo', valor('nombreCliente'));
-      filaDoble('F. nacimiento', valor('fechaNacCliente'), 'Sexo', obtenerChip('sexoCliente'));
-      filaDoble('CURP', valor('curpCliente'), 'Estado civil', obtenerChip('estadoCivilCliente'));
-      filaAncha('Dirección', valor('direccionCliente'));
-      filaDoble('Teléfono', valor('telefonoCliente'), 'Trabajo', valor('trabajoCliente'));
-      filaDoble('Ingresos', valor('ingresosCliente'), 'Gastos', valor('gastosCliente'));
-
-      subtitulo('Referencias personales del cliente');
-      filaDoble('Ref. 1 nombre', valor('refPer1Nombre'), 'Ref. 1 teléfono', valor('refPer1Telefono'));
-      filaAncha('Ref. 1 dirección', valor('refPer1Direccion'));
-      filaDoble('Ref. 2 nombre', valor('refPer2Nombre'), 'Ref. 2 teléfono', valor('refPer2Telefono'));
-      filaAncha('Ref. 2 dirección', valor('refPer2Direccion'));
-
-      subtitulo('Referencias familiares del cliente');
-      filaDoble('Ref. 1 nombre', valor('refFam1Nombre'), 'Ref. 1 teléfono', valor('refFam1Telefono'));
-      filaAncha('Ref. 1 dirección', valor('refFam1Direccion'));
-      filaDoble('Ref. 2 nombre', valor('refFam2Nombre'), 'Ref. 2 teléfono', valor('refFam2Telefono'));
-      filaAncha('Ref. 2 dirección', valor('refFam2Direccion'));
-
-      y += 2;
-
-      // === AVAL ===
-      seccion('DATOS DEL AVAL', [25, 118, 210]);
-      filaAncha('Nombre completo', valor('nombreAval'));
-      filaDoble('F. nacimiento', valor('fechaNacAval'), 'Sexo', obtenerChip('sexoAval'));
-      filaDoble('CURP', valor('curpAval'), 'Estado civil', obtenerChip('estadoCivilAval'));
-      filaAncha('Dirección', valor('direccionAval'));
-      filaDoble('Teléfono', valor('telefonoAval'), 'Trabajo', valor('trabajoAval'));
-      filaDoble('Ingresos', valor('ingresosAval'), 'Gastos', valor('gastosAval'));
-
-      subtitulo('Referencias personales del aval');
-      filaDoble('Ref. 1 nombre', valor('refPerAval1Nombre'), 'Ref. 1 teléfono', valor('refPerAval1Telefono'));
-      filaAncha('Ref. 1 dirección', valor('refPerAval1Direccion'));
-      filaDoble('Ref. 2 nombre', valor('refPerAval2Nombre'), 'Ref. 2 teléfono', valor('refPerAval2Telefono'));
-      filaAncha('Ref. 2 dirección', valor('refPerAval2Direccion'));
-
-      subtitulo('Referencias familiares del aval');
-      filaDoble('Ref. 1 nombre', valor('refFamAval1Nombre'), 'Ref. 1 teléfono', valor('refFamAval1Telefono'));
-      filaAncha('Ref. 1 dirección', valor('refFamAval1Direccion'));
-      filaDoble('Ref. 2 nombre', valor('refFamAval2Nombre'), 'Ref. 2 teléfono', valor('refFamAval2Telefono'));
-      filaAncha('Ref. 2 dirección', valor('refFamAval2Direccion'));
-
-      y += 2;
-
-      // === CRÉDITO ===
-      seccion('CRÉDITO SOLICITADO', [183, 28, 28]);
-      filaDoble('Monto solicitado', valor('montoSolicitado'), 'Plazo', valor('plazoSolicitado'));
-      filaAncha('Pago semanal acordado', valor('pagoSemanalAcordado'));
-
-      doc.save('Solicitud_' + folioActual + '.pdf');
+      doc.save(`Solicitud_${folioActual}.pdf`);
 
       pdfGenerado = true;
       document.getElementById('btnWhatsapp').disabled = false;
-      mostrarMensaje('✅ PDF generado y descargado. Ahora puedes enviarlo por WhatsApp.', 'ok');
+      mostrarMensaje('✅ PDF tamaño carta generado y descargado. Ahora puedes enviarlo por WhatsApp.', 'ok');
 
     } catch (error) {
       console.error(error);
       mostrarMensaje('❌ Error al generar el PDF: ' + error.message, 'error');
     } finally {
       btn.disabled = false;
-      btn.textContent = '📄 Generar PDF';
+      btn.textContent = '📄 Generar PDF Tamaño Carta';
     }
   }
 
@@ -591,26 +1662,39 @@
       mostrarMensaje('Primero genera el PDF.', 'error');
       return;
     }
-    const nombre = valor('nombreCliente') || 'el solicitante';
-    const monto = valor('montoSolicitado');
-    const mensaje = 'Hola, adjunto la solicitud de crédito con folio ' + folioActual +
-                    ' a nombre de ' + nombre + ' por un monto de $' + monto +
-                    '. Favor de revisarla.';
-    const url = 'https://wa.me/' + WHATSAPP_NUMERO + '?text=' + encodeURIComponent(mensaje);
+    const nombre = armarNombreCompleto('cli') || 'el solicitante';
+    const monto = formatearMoneda(val('montoSolicitado'));
+    const mensaje = `Hola, adjunto la solicitud de crédito con folio ${folioActual} a nombre de ${nombre} por un monto de ${monto}. Favor de revisarla.`;
+    const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
     window.open(url, '_blank');
-    mostrarMensaje('📱 WhatsApp abierto. Adjunta manualmente el PDF descargado (Solicitud_' +
-                   folioActual + '.pdf).', 'ok');
+    mostrarMensaje(`📱 WhatsApp abierto. Adjunta manualmente el PDF descargado (Solicitud_${folioActual}.pdf).`, 'ok');
   }
 
   function limpiarFormulario() {
     if (!confirm('¿Limpiar todos los campos y generar un nuevo folio?')) return;
-    document.querySelectorAll('#contenidoPdf input').forEach(i => i.value = '');
+    document.querySelectorAll('#contenidoPdf input').forEach(i => {
+      if (i.id === 'cliDependientes' || i.id === 'avalDependientes') {
+        i.value = '0';
+      } else if (i.id === 'montoSolicitado') {
+        i.value = String(MONTO_DEFAULT);
+      } else if (i.id === 'multa1Atraso') {
+        i.value = MULTA_1_ATRASO_TXT;
+      } else if (i.id === 'multaMas2Atrasos') {
+        i.value = MULTA_MAS_2_ATRASOS_TXT;
+      } else {
+        i.value = '';
+      }
+      i.classList.remove('error-input');
+    });
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('seleccionado'));
     document.getElementById('zona').value = 'Tecamachalco';
     document.getElementById('agente').value = 'Verónica';
+    productoSeleccionadoId = '';
+    fechaSolicitudObj = new Date();
     folioActual = generarFolio();
     document.getElementById('folioTexto').textContent = folioActual;
     actualizarEncabezado();
+    recalcularTodo();
     pdfGenerado = false;
     document.getElementById('btnWhatsapp').disabled = true;
     document.getElementById('mensaje').className = 'mensaje';
