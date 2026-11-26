@@ -441,84 +441,83 @@
       const doc = new jsPDF({ unit: 'mm', format: 'letter', orientation: 'portrait' });
 
       const anchoPagina = doc.internal.pageSize.getWidth(); // 215.9 mm
-      const margen = 10;
+      const altoPagina = doc.internal.pageSize.getHeight(); // 279.4 mm
+      const margen = 8;
       let y = margen;
 
       // === ENCABEZADO ===
       doc.setFillColor(13, 71, 161);
-      doc.rect(margen, y, anchoPagina - margen * 2, 22, 'F');
+      doc.rect(margen, y, anchoPagina - margen * 2, 14, 'F');
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(16);
+      doc.setFontSize(12);
       doc.setFont('helvetica', 'bold');
-      doc.text('CREFIEFECTIVO', anchoPagina / 2, y + 8, { align: 'center' });
-      doc.setFontSize(9);
+      doc.text('CREFIEFECTIVO', anchoPagina / 2, y + 6, { align: 'center' });
+      doc.setFontSize(7);
       doc.setFont('helvetica', 'normal');
-      doc.text('Solicitud de Crédito Personal en Efectivo', anchoPagina / 2, y + 14, { align: 'center' });
+      doc.text('Solicitud de Crédito Personal en Efectivo', anchoPagina / 2, y + 10, { align: 'center' });
 
       doc.setFillColor(183, 28, 28);
-      doc.rect(margen, y + 22, anchoPagina - margen * 2, 1.5, 'F');
+      doc.rect(margen, y + 14, anchoPagina - margen * 2, 1, 'F');
 
-      y += 27;
+      y += 17;
       doc.setTextColor(0, 0, 0);
-      doc.setFontSize(8);
+      doc.setFontSize(6);
       doc.setFont('helvetica', 'bold');
       doc.text('Folio: ' + folioActual, margen, y);
-      doc.text('Zona: ' + valor('zona'), margen + 55, y);
-      doc.text('Agente: ' + valor('agente'), margen + 110, y);
+      doc.text('Zona: ' + valor('zona'), margen + 45, y);
+      doc.text('Agente: ' + valor('agente'), margen + 95, y);
       const hoy = new Date();
-      doc.text('Fecha: ' + String(hoy.getDate()).padStart(2,'0') + '/' + String(hoy.getMonth()+1).padStart(2,'0') + '/' + hoy.getFullYear(), margen + 160, y);
-      y += 6;
+      doc.text('Fecha: ' + String(hoy.getDate()).padStart(2,'0') + '/' + String(hoy.getMonth()+1).padStart(2,'0') + '/' + hoy.getFullYear(), margen + 150, y);
+      y += 4;
 
-      // Función para dibujar sección
+      // Funciones compactas
       function seccion(titulo, color) {
         doc.setFillColor(color[0], color[1], color[2]);
-        doc.rect(margen, y, anchoPagina - margen * 2, 6, 'F');
+        doc.rect(margen, y, anchoPagina - margen * 2, 4.5, 'F');
         doc.setTextColor(255, 255, 255);
-        doc.setFontSize(10);
+        doc.setFontSize(8);
         doc.setFont('helvetica', 'bold');
-        doc.text(titulo, margen + 2, y + 4.5);
-        y += 8;
+        doc.text(titulo, margen + 2, y + 3);
+        y += 6;
         doc.setTextColor(0, 0, 0);
       }
 
-      // Fila de dos campos (etiqueta + valor)
       function filaDoble(et1, val1, et2, val2) {
-        doc.setFontSize(7);
+        doc.setFontSize(5.5);
         doc.setFont('helvetica', 'bold');
         doc.text(et1 + ':', margen, y);
         doc.text(et2 + ':', margen + 100, y);
-        y += 3.5;
+        y += 2.5;
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8);
-        doc.rect(margen, y, 90, 5);
-        doc.text(val1 || ' ', margen + 1, y + 3.5);
-        doc.rect(margen + 100, y, 90, 5);
-        doc.text(val2 || ' ', margen + 101, y + 3.5);
-        y += 7;
+        doc.setFontSize(6.5);
+        doc.rect(margen, y, 95, 4);
+        doc.text(val1 || ' ', margen + 1, y + 2.8);
+        doc.rect(margen + 100, y, 95, 4);
+        doc.text(val2 || ' ', margen + 101, y + 2.8);
+        y += 5;
       }
 
-      // Fila de un campo ancho
       function filaAncha(et, val) {
-        doc.setFontSize(7);
+        doc.setFontSize(5.5);
         doc.setFont('helvetica', 'bold');
         doc.text(et + ':', margen, y);
-        y += 3.5;
+        y += 2.5;
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8);
-        doc.rect(margen, y, 190, 5);
-        doc.text(val || ' ', margen + 1, y + 3.5);
-        y += 7;
+        doc.setFontSize(6.5);
+        doc.rect(margen, y, 190, 4);
+        doc.text(val || ' ', margen + 1, y + 2.8);
+        y += 5;
       }
 
       function subtitulo(t) {
         doc.setFillColor(227, 242, 253);
-        doc.rect(margen, y, anchoPagina - margen * 2, 4, 'F');
-        doc.setFontSize(8);
+        doc.rect(margen, y, anchoPagina - margen * 2, 3.5, 'F');
+        doc.setFontSize(6.5);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(13, 71, 161);
-        doc.text(t, margen + 2, y + 3);
+        doc.text(t, margen + 2, y + 2.5);
         doc.setTextColor(0, 0, 0);
-        y += 6;
+        y += 5;
       }
 
       // === CLIENTE ===
@@ -542,7 +541,7 @@
       filaDoble('Ref. 2 nombre', valor('refFam2Nombre'), 'Ref. 2 teléfono', valor('refFam2Telefono'));
       filaAncha('Ref. 2 dirección', valor('refFam2Direccion'));
 
-      y += 3;
+      y += 2;
 
       // === AVAL ===
       seccion('DATOS DEL AVAL', [25, 118, 210]);
@@ -565,18 +564,12 @@
       filaDoble('Ref. 2 nombre', valor('refFamAval2Nombre'), 'Ref. 2 teléfono', valor('refFamAval2Telefono'));
       filaAncha('Ref. 2 dirección', valor('refFamAval2Direccion'));
 
-      y += 3;
+      y += 2;
 
       // === CRÉDITO ===
       seccion('CRÉDITO SOLICITADO', [183, 28, 28]);
       filaDoble('Monto solicitado', valor('montoSolicitado'), 'Plazo', valor('plazoSolicitado'));
       filaAncha('Pago semanal acordado', valor('pagoSemanalAcordado'));
-
-      // Si el contenido se pasa de la hoja, crear nueva página
-      if (y > 250) {
-        doc.addPage();
-        y = margen;
-      }
 
       doc.save('Solicitud_' + folioActual + '.pdf');
 
